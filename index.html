@@ -1,0 +1,414 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flordelen Magbanua</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: linear-gradient(135deg,#ffe0ec,#f7a9c4);
+  font-family: Arial, sans-serif;
+  color: #702c48;
+}
+
+.login-box, .calculator {
+  width: min(100%,360px);
+  padding: 25px;
+  border-radius: 25px;
+  background: #fff7fa;
+  box-shadow: 0 15px 40px #c75b8540;
+}
+
+h2, .title {
+  text-align: center;
+  color: #d94f86;
+}
+
+input {
+  width: 100%;
+  padding: 14px;
+  margin: 10px 0;
+  border: 1px solid #f3a4c2;
+  border-radius: 12px;
+  font-size: 16px;
+}
+
+.main-btn {
+  width: 100%;
+  padding: 14px;
+  margin-top: 12px;
+  border: none;
+  border-radius: 12px;
+  background: #e83e83;
+  color: white;
+  font-size: 17px;
+  cursor: pointer;
+}
+
+.logout {
+  background: #a83260;
+  margin-bottom: 15px;
+}
+
+.welcome {
+  text-align: center;
+  color: #d94f86;
+}
+
+.display {
+  min-height: 110px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-end;
+  padding: 12px;
+  background: #51243b;
+  border-radius: 18px;
+  color: white;
+  overflow: hidden;
+}
+
+#expression {
+  color: #f4a9c8;
+  font-size: 17px;
+}
+
+#result {
+  font-size: 40px;
+  overflow: hidden;
+}
+
+.keys {
+  display: grid;
+  grid-template-columns: repeat(4,1fr);
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.keys button {
+  min-height: 55px;
+  border: none;
+  border-radius: 15px;
+  background: #fce0eb;
+  color: #853c5c;
+  font-size: 21px;
+  cursor: pointer;
+}
+
+.keys .utility {
+  background: #f6c5d9;
+}
+
+.keys .operator {
+  background: #f3a4c2;
+}
+
+.keys .equals {
+  background: #e83e83;
+  color: white;
+}
+
+.keys .zero {
+  grid-column: span 2;
+}
+
+.hidden {
+  display: none;
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN PAGE -->
+<div class="login-box" id="loginPage">
+
+  <h2>💗 Welcome Back!</h2>
+  <p style="text-align:center;">Pink Calculator Login</p>
+
+  <input type="text" id="username"
+  placeholder="Enter Username">
+
+  <input type="password" id="password"
+  placeholder="Enter Password">
+
+  <button class="main-btn" onclick="login()">
+    LOGIN
+  </button>
+
+  <p id="message" style="text-align:center;color:red;"></p>
+
+  <p style="text-align:center;font-size:13px;">
+    Demo: Magbanua / 012345
+  </p>
+
+</div>
+
+<!-- CALCULATOR PAGE -->
+<div class="calculator hidden" id="calculatorPage">
+
+  <h2 class="title">💗 Pink Calculator</h2>
+
+  <p class="welcome" id="welcome"></p>
+
+  <section class="display">
+    <div id="expression"></div>
+    <div id="result">0</div>
+  </section>
+
+  <section class="keys">
+
+    <button class="utility" data-action="clear">AC</button>
+    <button class="utility" data-action="backspace">⌫</button>
+    <button class="utility" data-action="percent">%</button>
+    <button class="operator" data-value="/">÷</button>
+
+    <button data-value="7">7</button>
+    <button data-value="8">8</button>
+    <button data-value="9">9</button>
+    <button class="operator" data-value="*">×</button>
+
+    <button data-value="4">4</button>
+    <button data-value="5">5</button>
+    <button data-value="6">6</button>
+    <button class="operator" data-value="-">−</button>
+
+    <button data-value="1">1</button>
+    <button data-value="2">2</button>
+    <button data-value="3">3</button>
+    <button class="operator" data-value="+">+</button>
+
+    <button class="utility" data-action="sign">±</button>
+    <button class="zero" data-value="0">0</button>
+    <button data-value=".">.</button>
+    <button class="equals" data-action="equals">=</button>
+
+  </section>
+</div>
+
+<script>
+
+// LOGIN SYSTEM
+
+function login() {
+
+  let user = document.getElementById("username").value;
+  let pass = document.getElementById("password").value;
+
+  if (user === "Magbanua" && pass === "012345") {
+
+    document.getElementById("loginPage").classList.add("hidden");
+    document.getElementById("calculatorPage").classList.remove("hidden");
+
+    document.getElementById("welcome").textContent =
+      "Welcome, " + user + "! 💗";
+
+    document.getElementById("message").textContent = "";
+
+  } else {
+
+    document.getElementById("message").textContent =
+      "Invalid Username or Password!";
+
+  }
+}
+
+// LOGOUT SYSTEM
+
+function logout() {
+
+  document.getElementById("calculatorPage").classList.add("hidden");
+  document.getElementById("loginPage").classList.remove("hidden");
+
+  document.getElementById("username").value = "";
+  document.getElementById("password").value = "";
+
+  clearAll();
+}
+
+// CALCULATOR SYSTEM
+
+const expressionDisplay = document.getElementById("expression");
+const resultDisplay = document.getElementById("result");
+
+let expression = "";
+let justCalculated = false;
+
+function formatNumber(number) {
+  if (!Number.isFinite(number)) return "Error";
+  return Number(number.toPrecision(12)).toString();
+}
+
+function calculate(value) {
+
+  if (!/^[0-9+\-*/.() ]+$/.test(value)) {
+    throw new Error("Invalid expression");
+  }
+
+  const result = Function(
+    '"use strict"; return (' + value + ')'
+  )();
+
+  if (!Number.isFinite(result)) {
+    throw new Error("Invalid result");
+  }
+
+  return result;
+}
+
+function updateDisplay() {
+
+  expressionDisplay.textContent = expression
+    .replaceAll("*","×")
+    .replaceAll("/","÷");
+
+  if (!expression) {
+    resultDisplay.textContent = "0";
+    return;
+  }
+
+  try {
+    resultDisplay.textContent =
+      formatNumber(calculate(expression));
+  } catch {
+    resultDisplay.textContent = "";
+  }
+}
+
+function addValue(value) {
+
+  if (justCalculated && /[0-9.]/.test(value)) {
+    expression = "";
+  }
+
+  justCalculated = false;
+
+  let lastChar = expression.slice(-1);
+  let operators = ["+","-","*","/"];
+
+  if (operators.includes(value)) {
+
+    if (!expression && value !== "-") return;
+
+    if (operators.includes(lastChar)) {
+
+      if (value === "-" && lastChar !== "-") {
+        expression += value;
+      } else {
+        expression = expression.slice(0,-1) + value;
+      }
+
+    } else {
+      expression += value;
+    }
+
+  } else if (value === ".") {
+
+    let currentNumber = expression.split(/[+\-*/]/).pop();
+
+    if (!currentNumber.includes(".")) {
+      expression += currentNumber ? "." : "0.";
+    }
+
+  } else {
+    expression += value;
+  }
+
+  updateDisplay();
+}
+
+function clearAll() {
+  expression = "";
+  justCalculated = false;
+  expressionDisplay.textContent = "";
+  resultDisplay.textContent = "0";
+}
+
+function backspace() {
+  expression = expression.slice(0,-1);
+  justCalculated = false;
+  updateDisplay();
+}
+
+function addPercent() {
+
+  let match = expression.match(/(\d*\.?\d+)$/);
+
+  if (!match) return;
+
+  let number = match[0];
+
+  expression =
+    expression.slice(0,-number.length) +
+    "(" + number + "/100)";
+
+  updateDisplay();
+}
+
+function toggleSign() {
+
+  if (!expression) {
+    expression = "-";
+  } else {
+    expression = "-(" + expression + ")";
+  }
+
+  updateDisplay();
+}
+
+function showAnswer() {
+
+  if (!expression) return;
+
+  try {
+
+    let answer = calculate(expression);
+
+    expressionDisplay.textContent = expression + " =";
+    resultDisplay.textContent = formatNumber(answer);
+
+    expression = formatNumber(answer);
+    justCalculated = true;
+
+  } catch {
+
+    resultDisplay.textContent = "Error";
+    expression = "";
+  }
+}
+
+// BUTTON EVENTS
+
+document.querySelector(".keys").addEventListener("click", function(event) {
+
+  let button = event.target.closest("button");
+
+  if (!button) return;
+
+  let action = button.dataset.action;
+  let value = button.dataset.value;
+
+  if (action === "clear") clearAll();
+  else if (action === "backspace") backspace();
+  else if (action === "percent") addPercent();
+  else if (action === "sign") toggleSign();
+  else if (action === "equals") showAnswer();
+  else if (value !== undefined) addValue(value);
+
+});
+
+</script>
+
+</body>
+</html>
